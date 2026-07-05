@@ -7,9 +7,13 @@ export const envSchema = z
       .trim()
       .default('development')
       .pipe(z.enum(['production', 'development', 'test'])),
+    LIBRARY_ROOT: z.string().trim(),
+    DATABASE_URL: z.string().trim(),
   })
   .transform(raw => ({
     NODE_ENV: raw.NODE_ENV,
+    LIBRARY_ROOT: raw.LIBRARY_ROOT,
+    DATABASE_URL: raw.DATABASE_URL,
     isDevelopment: raw.NODE_ENV !== 'production',
   }));
 

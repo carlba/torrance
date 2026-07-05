@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+process.env.LIBRARY_ROOT = '/tmp';
+process.env.DATABASE_URL = 'postgresql://torrance:torrance@localhost:5433/torrance';
+
 describe('helloWorld', () => {
   const originalNodeEnv = process.env.NODE_ENV;
 

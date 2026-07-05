@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+process.env.LIBRARY_ROOT = '/tmp';
+process.env.DATABASE_URL = 'postgresql://torrance:torrance@localhost:5433/torrance';
+
 const childMock = vi.fn().mockReturnValue({ child: vi.fn() });
-const createLoggerMock = vi.fn().mockReturnValue({ child: childMock });
+const createLoggerMock = vi.fn().mockReturnValue({ child: childMock, error: vi.fn() });
 
 vi.mock('./lib/logger.js', () => ({
   createLogger: createLoggerMock,
@@ -32,7 +35,7 @@ describe('registry module', () => {
     const { bootstrapLogger } = await import('./registry.js');
 
     expect(createLoggerMock).toHaveBeenCalledWith(undefined, 'production');
-    expect(childMock).toHaveBeenCalledWith({ name: 'typescript-template' });
+    expect(childMock).toHaveBeenCalledWith({ name: 'torrance' });
     expect(typeof bootstrapLogger.child).toBe('function');
   });
 });
