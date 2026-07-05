@@ -1,3 +1,4 @@
 node_modules
 dist
 .env
+ease-torrent/src/release.ts

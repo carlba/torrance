@@ -1,0 +1,14 @@
+{
+  "cSpell.words": [
+    "NOGRP",
+    "scenehd"
+  ],
+  "emeraldwalk.runonsave": {
+    "commands": [
+      {
+        "match": ".*",
+        "cmd": "rsync -av --exclude=node_modules --exclude=.git --exclude=app-torrent-actions.sqlite --exclude=dist \"${workspaceFolder}/\" cada@servern:/home/cada/torrance && ssh cada@servern 'export NVM_DIR=\"$HOME/.nvm\" && [ -s \"$NVM_DIR/nvm.sh\" ] && . \"$NVM_DIR/nvm.sh\" && cd /home/cada/torrance && npm run build'"
+      }
+    ]
+  }
+}s
