@@ -7,13 +7,33 @@ import type { PrismaClient } from '@prisma/client';
 process.env.DATABASE_URL = 'postgresql://torrance:torrance@localhost:5433/torrance';
 process.env.LIBRARY_ROOT = '/tmp';
 
-vi.mock('./db.js', async () => {
-  const actual = await vi.importActual<typeof import('./db.js')>('./db.js');
-  return {
-    ...actual,
-    getDatabase: vi.fn(actual.getDatabase),
-  };
-});
+const releaseRecords: { filePath: string; name: string; parsedData: string }[] = [];
+
+const fakeDatabase = {
+  release: {
+    findUnique: vi.fn(
+      ({ where }: { where: { filePath: string } }) =>
+        releaseRecords.find(record => record.filePath === where.filePath) ?? null
+    ),
+    create: vi.fn(({ data }: { data: { filePath: string; name: string; parsedData: string } }) => {
+      releaseRecords.push(data);
+      return data;
+    }),
+    findMany: vi.fn(() =>
+      [...releaseRecords].sort((first, second) => first.filePath.localeCompare(second.filePath))
+    ),
+    deleteMany: vi.fn(() => {
+      releaseRecords.length = 0;
+    }),
+  },
+  $transaction: vi.fn(async (callback: (tx: typeof fakeDatabase) => Promise<unknown>) =>
+    callback(fakeDatabase)
+  ),
+};
+
+vi.mock('./db.js', () => ({
+  getDatabase: vi.fn(() => fakeDatabase),
+}));
 
 const { getDatabase } = await import('./db.js');
 const { scanLibrary } = await import('./scan.js');
@@ -28,15 +48,15 @@ async function createDirectory(dirPath: string): Promise<void> {
 }
 
 beforeEach(async () => {
+  releaseRecords.length = 0;
+  mockedGetDatabase.mockClear();
   await fs.rm(tempDir, { recursive: true, force: true });
   await createDirectory(tempDir);
 });
 
 afterEach(async () => {
-  mockedGetDatabase.mockReset();
   await fs.rm(tempDir, { recursive: true, force: true });
-  const prisma = getDatabase();
-  await prisma.release.deleteMany();
+  releaseRecords.length = 0;
 });
 
 describe('scanLibrary', () => {
